@@ -7,6 +7,8 @@ tags = ['home-assistant', 'cloudflare', 'mtls', 'ios', 'security', 'nixos']
 
 Home Assistant is the one service in my homelab that I really do not want exposed to the internet with just a login form. The iOS companion app needs to reach it from anywhere, though, and Cloudflare Access - which works nicely in a browser - does not play well with native apps that cannot complete an interactive SSO flow.
 
+<!--more-->
+
 The setup I describe here uses two separate hostnames:
 
 - `ha.example.com` for browsers, protected by Cloudflare Access (passkeys, with Google as a fallback);
@@ -14,24 +16,14 @@ The setup I describe here uses two separate hostnames:
 
 The request path for the app looks like this:
 
-```text
-iPhone (client certificate)
-        │
-        ▼
-Cloudflare edge ── TLS terminates here
-        │
-        ├─ WAF rule: verified, unrevoked, pinned client certificate?
-        │
-        ▼
-Cloudflare Tunnel (cloudflared on NixOS)
-        │
-        ▼
-Home Assistant :8123
+```mermaid
+flowchart TD
+    phone["iPhone<br/>(client certificate)"] --> edge["Cloudflare edge<br/>TLS terminates here"]
+    edge -->|"WAF: verified, unrevoked,<br/>pinned certificate?"| tunnel["Cloudflare Tunnel<br/>(cloudflared on NixOS)"]
+    tunnel --> ha["Home Assistant :8123"]
 ```
 
 Cloudflare blocks requests without the certificate before they ever reach the tunnel. Home Assistant still requires its own login on top of that, so the phone has to get past two independent checks.
-
-<!--more-->
 
 ## A note on app support
 
