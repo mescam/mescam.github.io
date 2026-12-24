@@ -80,6 +80,26 @@ services.cloudflared = {
 
 For a remotely-managed tunnel, add the public hostname in the Cloudflare dashboard (or via the tunnel configuration API). Do not add an Access application for `ha-ios.example.com` - the companion app should reach it through the certificate rule, not through an interactive login page.
 
+## Why not reuse the browser hostname?
+
+The browser hostname is not "open" in the sense of being unprotected - it sits
+behind Cloudflare Access (Google + MFA), and Home Assistant still requires its
+own login after that. The problem is that the companion app cannot complete the
+interactive Access login flow.
+
+You could try to use one hostname for both, but then you have to pick a single
+enforcement path for two very different clients. With Access on the hostname,
+the app gets stuck at the SSO prompt. If you remove Access and rely only on
+mTLS, every browser on every device also needs a client certificate. You can
+require both, but that adds friction for humans and still leaves the app
+dealing with an Access policy it cannot satisfy.
+
+Two hostnames keep the browser flow (Access) and the app flow (mTLS) independent:
+each client only sees the gate it can actually handle. The important point is
+that the main hostname must stay protected by Access - the separate app
+hostname is not a substitute for securing the browser URL. Both hostnames end
+up at the same Home Assistant instance and the same HA login.
+
 ## 2. Create a certificate for the iPhone
 
 Generate the key and CSR locally, so the private key never leaves the machine:
@@ -175,7 +195,7 @@ After importing the certificate, restart the app. In my case the certificate was
 - **iOS profile vs app store.** As above, the app's certificate is separate from the system profile.
 - **Restart the app after import.** If the Security Events show requests but no certificate, restarting the app is the first thing to try.
 - **Background updates.** The companion app sends some background traffic to `/api/webhook/...`. Depending on the app version, those requests may not present the client certificate. If location or sensor updates stop working, check Cloudflare's Security Events for `403`s on `/api/webhook/`. A narrow path exception is possible, but it weakens the guarantee; I would first try an internal URL when on the home network and only add an exception if background updates are essential.
-- **Apple Watch.** The Watch app cannot present a client certificate, so it is not covered by this setup.
+- **Apple Watch.** The Watch app cannot present a client certificate, so it is not covered by this setup. If that bothers you, an analog watch will never fail a certificate challenge. For Watch access, keep a local network or VPN path (which is a good fallback anyway); do not weaken the mTLS rule just for the Watch.
 - **HTTP/3 / QUIC.** Client certificates have had inconsistent behavior over HTTP/3 in some clients. If a client keeps failing to present a certificate that is clearly installed, try disabling HTTP/3 for the zone on the Cloudflare SSL/TLS settings page.
 - **No lockout safety net.** Keep a local URL or VPN access as a fallback. Do not let the only path to Home Assistant depend on a certificate that might expire or be revoked.
 - **This is not a replacement for Home Assistant auth.** Keep HA's own login, use MFA for administrators, and keep the instance up to date. mTLS is an additional gate at the edge, not a reason to relax the application.
