@@ -9,7 +9,7 @@ Home Assistant is the one service in my homelab that I really do not want expose
 
 The setup I describe here uses two separate hostnames:
 
-- `ha.example.com` for browsers, protected by Cloudflare Access (Google + MFA);
+- `ha.example.com` for browsers, protected by Cloudflare Access (passkeys, with Google as a fallback);
 - `ha-ios.example.com` for the Home Assistant companion app, protected by a client certificate at the Cloudflare edge.
 
 The request path for the app looks like this:
@@ -47,6 +47,39 @@ So if you tried this earlier and concluded that only Android could do it, that
 was correct at the time. Use a current iOS app (2026.9.1 or newer; I tested
 2026.12.0). Apple Watch and some background operations are still rough edges.
 
+## Protect the browser hostname with passkeys
+
+The browser hostname is only as strong as its Access login. Google plus MFA
+works, and it is what many homelab setups use, but "MFA" covers a wide range of
+authenticators. SMS and email codes can be intercepted, TOTP codes can be
+phished, and push-based MFA can be worn down with repeated prompts.
+
+Cloudflare Access now supports passkeys natively as an identity provider, so
+you no longer need Google (or another external IdP) just to get a strong login:
+
+1. In **Zero Trust → Integrations → Identity providers**, add **Passkeys**.
+2. Open the application in **Access controls → Applications**, enable passkeys
+   under its login methods, and keep the existing e-mail/group policy.
+3. Enroll at least two passkeys - for example, the phone and a hardware
+   security key - before removing the old login methods. A single synced
+   passkey is convenient, but it should not be your only way in.
+4. Keep Google or one-time PIN as a temporary fallback until you have verified
+   the passkeys from a clean browser session, then disable the fallback for
+   this application.
+
+A passkey on a hardware key with a PIN or biometric check is the strongest
+option: it is phishing-resistant, bound to the site, and does not rely on a
+shared secret or a code you can be tricked into typing somewhere else. A
+passkey stored in a password manager is much more convenient and still
+phishing-resistant, but its security then depends on the password manager's
+sync and account protection.
+
+Passkeys are only one part of the picture: the Cloudflare account itself
+should also be protected with passkeys or hardware security keys. Someone who
+can log in to the Cloudflare dashboard can change the Access policy and the WAF
+rule, so protecting that account is at least as important as protecting Home
+Assistant.
+
 ## Two kinds of mTLS at Cloudflare
 
 This was the first thing that tripped me up. Cloudflare has two similarly named features:
@@ -83,7 +116,7 @@ For a remotely-managed tunnel, add the public hostname in the Cloudflare dashboa
 ## Why not reuse the browser hostname?
 
 The browser hostname is not "open" in the sense of being unprotected - it sits
-behind Cloudflare Access (Google + MFA), and Home Assistant still requires its
+behind Cloudflare Access (passkeys, with Google as a fallback), and Home Assistant still requires its
 own login after that. The problem is that the companion app cannot complete the
 interactive Access login flow.
 
@@ -208,6 +241,8 @@ The main lessons from doing this for real: associate the hostname with the manag
 
 ## References
 
+- [Cloudflare Access passkeys](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/passkeys/)
+- [Cloudflare changelog: Access passkeys](https://developers.cloudflare.com/changelog/post/2026-11-06-access-passkeys/)
 - [Cloudflare Client Certificates](https://developers.cloudflare.com/ssl/client-certificates/)
 - [Home Assistant iOS: experimental mTLS support](https://github.com/home-assistant/iOS/pull/4362)
 - [Home Assistant iOS 2026.4.0 release notes](https://github.com/home-assistant/iOS/releases/tag/release%2F2026.4%2F2026.1862)
