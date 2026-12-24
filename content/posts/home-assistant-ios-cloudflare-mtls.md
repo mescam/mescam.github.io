@@ -33,6 +33,20 @@ Cloudflare blocks requests without the certificate before they ever reach the tu
 
 <!--more-->
 
+## A note on app support
+
+This was not always possible on iOS. Android has supported client certificates
+for years; the relevant Android companion-app change was merged in July 2022.
+The iOS companion app only gained mTLS support in 2026: experimental support
+landed in app version 2026.4.0 (April 2026), 2026.4.1 improved certificate
+compatibility, and 2026.8.0 fixed widgets, Assist audio, and certificate import
+during server setup for mTLS servers. Version 2026.9.1 added a prompt when a
+server requires or rejects a certificate.
+
+So if you tried this earlier and concluded that only Android could do it, that
+was correct at the time. Use a current iOS app (2026.9.1 or newer; I tested
+2026.12.0). Apple Watch and some background operations are still rough edges.
+
 ## Two kinds of mTLS at Cloudflare
 
 This was the first thing that tripped me up. Cloudflare has two similarly named features:
@@ -171,3 +185,11 @@ After importing the certificate, restart the app. In my case the certificate was
 For a small setup, zone-level mTLS plus a WAF rule is a nice balance: it is free, it works with the Home Assistant iOS app, and it keeps the Home Assistant login page away from random internet traffic. The browser hostname can stay behind Cloudflare Access, while the app hostname requires a certificate that only your devices have.
 
 The main lessons from doing this for real: associate the hostname with the managed CA, enforce the certificate with a WAF rule (not just the certificate setting), and import the `.p12` inside the companion app - then restart it. Once that is done, the phone gets in through two separate locks: a certificate at Cloudflare and the normal Home Assistant authentication.
+
+## References
+
+- [Cloudflare Client Certificates](https://developers.cloudflare.com/ssl/client-certificates/)
+- [Home Assistant iOS: experimental mTLS support](https://github.com/home-assistant/iOS/pull/4362)
+- [Home Assistant iOS 2026.4.0 release notes](https://github.com/home-assistant/iOS/releases/tag/release%2F2026.4%2F2026.1862)
+- [Home Assistant iOS 2026.9.1 release notes](https://github.com/home-assistant/iOS/releases/tag/release%2F2026.9.1%2F2026.2985)
+- [Home Assistant Android: TLS client authentication](https://github.com/home-assistant/android/pull/2526)
