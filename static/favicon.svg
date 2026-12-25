@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Monogram JW — Jakub Woźniak">
+<defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3342"/>
+      <stop offset="1" stop-color="#1d222c"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.8 15 H22.6" stroke="#f4f7fb" stroke-width="8"/>
+    <path d="M21 15 V37 C21 44.8 18 50 11.8 50 C10.2 50 9 49.6 8.2 49.2" stroke="#f4f7fb" stroke-width="8"/>
+    <path d="M32 16 L37.3 47.4 L43.5 25.6 L49.7 47.4 L55 16" stroke="#f4f7fb" stroke-width="6.2"/>
+    <path d="M24.4 58.2 H39.6" stroke="#7bdbcf" stroke-width="2.4"/>
+  </g>
+</svg>
